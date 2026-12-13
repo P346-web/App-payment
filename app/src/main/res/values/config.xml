@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="firebase_api_key" translatable="false">AIzaSyDsadmAd-gcIhz8ELdkTgW21znNvf9LG3c</string>
+    <string name="firebase_project_id" translatable="false">okwin-esports</string>
+    <string name="default_admin_email" translatable="false">zerox@gmail.com</string>
+    <string name="google_web_client_id" translatable="false"></string>
+</resources>

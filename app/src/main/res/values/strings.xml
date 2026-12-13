@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Okwin Gateway</string>
+    <string name="listener_service_label">Okwin UPI Auto-Verify Listener</string>
+    <string name="admin_locked_badge">Locked to Admin: zerox@gmail.com</string>
+    <string name="action_sign_in">Sign In as Admin</string>
+    <string name="action_forgot_password">Forgot / Reset Password</string>
+</resources>

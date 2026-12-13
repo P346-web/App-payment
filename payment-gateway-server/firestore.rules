@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    // Strict Admin lock: ONLY zerox@gmail.com is authorized for gateway admin actions
+    function isGatewayAdmin() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == 'zerox@gmail.com';
+    }
+
+    match /payment_orders/{orderId} {
+      allow read: if isGatewayAdmin()
+        || (isSignedIn() && resource.data.userId == request.auth.uid);
+
+      // Players can only create pending orders for themselves, never pre-credited
+      allow create: if isSignedIn()
+        && orderId.matches('^[A-Za-z0-9_-]{6,64}$')
+        && request.resource.data.keys().hasAll(['orderId', 'userId', 'amount', 'status', 'credited'])
+        && request.resource.data.orderId == orderId
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'Created'
+        && request.resource.data.credited == false
+        && request.resource.data.amount is int
+        && request.resource.data.amount >= 1
+        && request.resource.data.amount <= 100000;
+
+      // Players may only cancel or attach a single 12-digit UTR while active and non-credited
+      allow update: if isGatewayAdmin()
+        || (isSignedIn()
+          && resource.data.userId == request.auth.uid
+          && resource.data.credited == false
+          && resource.data.status in ['Created', 'Verifying']
+          && request.resource.data.credited == false
+          && request.resource.data.amount == resource.data.amount
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.orderId == resource.data.orderId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['utr', 'status', 'updatedAt', 'failureReason', 'cancelReason'])
+          && request.resource.data.status in ['Verifying', 'Cancelled', 'Failed']
+          && (!('utr' in request.resource.data)
+            || (request.resource.data.utr is string
+              && request.resource.data.utr.matches('^(\\d{12})?$')
+              && resource.data.get('utr', '') == '')));
+
+      allow delete: if isGatewayAdmin();
+    }
+
+    match /utr_locks/{utr} {
+      allow read: if isGatewayAdmin();
+      allow write: if false; // Server Admin SDK only
+    }
+
+    match /merchant_alerts/{alertId} {
+      allow read, write: if isGatewayAdmin();
+    }
+
+    match /used_nonces/{nonce} {
+      allow read, write: if false; // Server Admin SDK only
+    }
+
+    match /gateway_vault/{docId} {
+      allow read, write: if isGatewayAdmin();
+    }
+
+    match /gateway_payout_accounts/{accountId} {
+      allow read, write: if isGatewayAdmin();
+    }
+
+    match /gateway_payouts/{payoutId} {
+      allow read, write: if isGatewayAdmin();
+    }
+
+    match /settings/paymentGateway {
+      allow read: if isSignedIn();
+      allow write: if isGatewayAdmin();
+    }
+  }
+}

@@ -1,0 +1,18 @@
+runConfig:
+  cpu: 1
+  memoryMiB: 512
+  minInstances: 1
+  maxInstances: 4
+  concurrency: 80
+
+env:
+  - variable: FIREBASE_PROJECT_ID
+    value: okwin-esports
+  - variable: ADMIN_EMAILS
+    value: zerox@gmail.com
+  - variable: GATEWAY_HMAC_SECRET
+    secret: GATEWAY_HMAC_SECRET
+  - variable: ALLOWED_ORIGINS
+    value: ""
+  - variable: UTR_WEBHOOK_MAX_SKEW_SECONDS
+    value: "120"

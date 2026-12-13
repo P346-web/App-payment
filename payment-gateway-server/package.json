@@ -1,0 +1,18 @@
+{
+  "name": "okwin-payment-gateway-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "24/7 Firebase-hosted UPI Payment Gateway & Admin verification backend for Okwin eSports",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/gateway.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase-admin": "^13.2.0"
+  }
+}

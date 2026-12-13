@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: okwin-payment-gateway
+    runtime: node
+    plan: free
+    rootDir: payment-gateway-server
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FIREBASE_PROJECT_ID
+        value: okwin-esports
+      - key: ADMIN_EMAILS
+        value: zerox@gmail.com
+      - key: GATEWAY_HMAC_SECRET
+        generateValue: true
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: UTR_WEBHOOK_MAX_SKEW_SECONDS
+        value: "120"

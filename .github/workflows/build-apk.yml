@@ -1,0 +1,58 @@
+name: Build Okwin Gateway APK & Test Backend
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  test-gateway-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run Gateway Security Tests
+        run: node --test payment-gateway-server/tests/gateway.test.js
+
+  build-apk:
+    runs-on: ubuntu-latest
+    needs: test-gateway-backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Prepare debug keystore
+        run: |
+          if [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run Gateway unit tests
+        run: ./gradlew :app:testDebugUnitTest
+
+      - name: Build Okwin Gateway Debug APK
+        run: ./gradlew :app:assembleDebug
+
+      - name: Upload Okwin Payment Gateway APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Okwin-Gateway-APK
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 30

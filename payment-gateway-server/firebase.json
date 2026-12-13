@@ -1,0 +1,15 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "apphosting": {
+    "backendId": "okwin-payment-gateway",
+    "rootDir": ".",
+    "ignore": [
+      "node_modules",
+      ".git",
+      "tests"
+    ]
+  }
+}
