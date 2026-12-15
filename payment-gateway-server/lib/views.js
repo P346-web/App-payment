@@ -82,4 +82,88 @@ function renderCheckoutPage({ orderId, amount, upiId, upiUri, status, expiresAtM
 </html>`;
 }
 
-module.exports = { renderCheckoutPage };
+function renderStatusPage({ projectId, adminEmails = [] }) {
+  const safeProject = escapeHtml(projectId || 'okwin-esports');
+  const safeAdmins = escapeHtml(Array.isArray(adminEmails) ? adminEmails.join(', ') : String(adminEmails || 'zerox@gmail.com'));
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Okwin Payment Gateway &bull; Online</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: #0b1324; color: #f8fafc;
+      display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 20px;
+    }
+    .card {
+      width: 100%; max-width: 520px; background: #121d36;
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 20px;
+      padding: 28px; box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      background: rgba(16,185,129,0.15); color: #34d399; font-size: 13px; font-weight: 700;
+    }
+    .badge .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+    }
+    h1 { margin: 16px 0 6px; font-size: 26px; color: #facc15; }
+    p.desc { color: #94a3b8; font-size: 14px; margin: 0 0 20px; line-height: 1.5; }
+    .box {
+      background: #0b1324; border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 16px; margin-bottom: 20px; font-size: 13px;
+    }
+    .row { display: flex; justify-content: space-between; margin: 8px 0; }
+    .row span { color: #94a3b8; }
+    .row strong { color: #f1f5f9; word-break: break-all; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+    .btn {
+      display: block; text-align: center; text-decoration: none;
+      background: rgba(255,255,255,0.06); color: #f1f5f9;
+      font-weight: 600; padding: 12px; border-radius: 10px; font-size: 13px;
+      border: 1px solid rgba(255,255,255,0.1); transition: all 0.2s;
+    }
+    .btn:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); }
+    .tip {
+      background: rgba(234,179,8,0.1); border: 1px solid rgba(234,179,8,0.25);
+      border-radius: 12px; padding: 14px; font-size: 13px; color: #fde047; line-height: 1.45;
+    }
+    .tip strong { color: #fff; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge"><span class="dot"></span> 24/7 Gateway Server Online</div>
+    <h1>Okwin Payment Gateway</h1>
+    <p class="desc">UPI Payment Gateway &amp; Merchant Vault backend service is active and running smoothly on Render.</p>
+
+    <section class="box">
+      <div class="row"><span>Status</span><strong style="color: #34d399;">200 OK &bull; Healthy</strong></div>
+      <div class="row"><span>Firebase Project</span><strong>${safeProject}</strong></div>
+      <div class="row"><span>Admin Lock</span><strong>${safeAdmins}</strong></div>
+      <div class="row"><span>Checkout Endpoint</span><strong>/pay/:orderId</strong></div>
+      <div class="row"><span>Health Endpoint</span><strong>/health</strong></div>
+      <div class="row"><span>Auto-Reconcile</span><strong>/api/cron/reconcile</strong></div>
+    </section>
+
+    <div class="actions">
+      <a class="btn" href="/health" target="_blank">Check /health (JSON)</a>
+      <a class="btn" href="/api/cron/reconcile" target="_blank">Reconcile Sweep</a>
+    </div>
+
+    <div class="tip">
+      <strong>Next Step in Android App:</strong><br />
+      Copy this base URL (e.g. <code>https://app-payment.onrender.com</code>) and paste it into the <strong>Okwin Gateway</strong> Android app under the <strong>Setup</strong> tab, then tap <strong>Save &amp; Connect</strong>.
+    </div>
+  </main>
+</body>
+</html>`;
+}
+
+module.exports = { renderCheckoutPage, renderStatusPage };

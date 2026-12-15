@@ -19,7 +19,7 @@ const {
   isVipDepositAllowed,
   createSlidingWindowLimiter,
 } = require('./lib/security');
-const { renderCheckoutPage } = require('./lib/views');
+const { renderCheckoutPage, renderStatusPage } = require('./lib/views');
 
 const PORT = parseBoundedInt(process.env.PORT, 8080, 1, 65535);
 const PROJECT_ID = (process.env.FIREBASE_PROJECT_ID || 'okwin-esports').trim();
@@ -389,6 +389,26 @@ async function creditOrderAtomic({ orderId, utr = '', matchedBy, expectedAmount 
     return { alreadyCredited: false, orderId, amount: orderAmount, utr: finalUtr };
   });
 }
+
+app.get('/', generalLimiter, (req, res) => {
+  if (req.accepts('html', 'json') === 'json') {
+    return res.json({
+      ok: true,
+      service: 'okwin-payment-gateway',
+      status: 'online',
+      projectId: PROJECT_ID,
+      healthEndpoint: '/health',
+      cronEndpoint: '/api/cron/reconcile',
+      cloudWebhook: '/api/webhook/cloud-alert',
+    });
+  }
+  return res.type('html').send(
+    renderStatusPage({
+      projectId: PROJECT_ID,
+      adminEmails: Array.from(ADMIN_EMAILS),
+    }),
+  );
+});
 
 app.get('/health', (_req, res) => {
   res.json({ ok: true, service: 'okwin-payment-gateway', projectId: PROJECT_ID });
@@ -1480,6 +1500,34 @@ app.get('/api/cron/reconcile', generalLimiter, async (_req, res) => {
   } catch (_err) {
     return res.status(500).json({ error: 'Reconciliation sweep failed.' });
   }
+});
+
+app.use((req, res) => {
+  if (req.accepts('html', 'json') === 'json') {
+    return res.status(404).json({ error: 'Endpoint not found.', path: req.path });
+  }
+  return res.status(404).type('html').send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Endpoint Not Found &bull; Okwin Gateway</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0b1324; color: #f8fafc; display: flex; min-height: 100vh; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+    .card { background: #121d36; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 28px; max-width: 440px; }
+    h1 { margin: 0 0 10px; color: #facc15; font-size: 24px; }
+    p { color: #94a3b8; font-size: 14px; margin-bottom: 20px; }
+    a { display: inline-block; background: #facc15; color: #0b1324; text-decoration: none; font-weight: 700; padding: 10px 18px; border-radius: 10px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>404 &bull; Page Not Found</h1>
+    <p>This path does not exist on Okwin Gateway server.</p>
+    <a href="/">Go to Gateway Dashboard</a>
+  </div>
+</body>
+</html>`);
 });
 
 if (require.main === module) {

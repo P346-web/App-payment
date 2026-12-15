@@ -20,7 +20,7 @@ const {
   isVipDepositAllowed,
   createSlidingWindowLimiter,
 } = require('../lib/security');
-const { renderCheckoutPage } = require('../lib/views');
+const { renderCheckoutPage, renderStatusPage } = require('../lib/views');
 
 test('admin allowlist locks strictly to zerox@gmail.com by default', () => {
   const allowlist = normalizeAdminEmails('');
@@ -146,4 +146,16 @@ test('cloud bank-email credit alert parser extracts INR amount and 12-digit UTR 
   const debit = parseCreditAlertText('Rs. 500 debited from your account via UPI Ref 412345678901.');
   assert.equal(debit, null);
 });
+
+test('status page renders valid HTML with project and admin info', () => {
+  const html = renderStatusPage({
+    projectId: 'okwin-esports',
+    adminEmails: ['zerox@gmail.com'],
+  });
+  assert.equal(html.includes('Okwin Payment Gateway'), true);
+  assert.equal(html.includes('okwin-esports'), true);
+  assert.equal(html.includes('zerox@gmail.com'), true);
+  assert.equal(html.includes('/health'), true);
+});
+
 
